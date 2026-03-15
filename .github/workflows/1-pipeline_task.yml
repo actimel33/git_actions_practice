@@ -23,7 +23,6 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
-        cache: gradle
 
     # Даем права на выполнение Gradle Wrapper
     - name: Grant execute permission for gradlew
