@@ -1,0 +1,48 @@
+name: Java CI with Gradle
+
+on:
+  # Триггер на push
+  push:
+    branches: [ "main", "master" ]
+  # Возможность ручного запуска
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Выбор операционной системы
+    runs-on: ubuntu-latest
+
+    steps:
+    # Клонирование проекта
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    # Установка ПО (JDK)
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: gradle
+
+    # Даем права на выполнение Gradle Wrapper
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    # Загрузка зависимостей и сборка проекта
+    - name: Build with Gradle
+      run: ./gradlew build -x test
+
+    # Запуск Unit-тестов
+    - name: Run Unit Tests
+      run: ./gradlew test
+
+    # Обновление кода (пример: обновление версии или даты сборки в файле)
+    - name: Update version file
+      run: |
+        echo "Last build: $(date)" > build_info.txt
+        git config --global user.name 'github-actions'
+        git config --global user.email 'github-actions@github.com'
+        git add build_info.txt
+        git commit -m "Update build info [skip ci]" || echo "No changes to commit"
+        git push
